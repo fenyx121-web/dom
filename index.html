@@ -3,78 +3,650 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Дом в 3D</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<title>Дом в 3D — виртуальная прогулка, планы и интерьеры</title>
+<meta name="description" content="Двухэтажный дом в 3D: кинематографическая прогулка по этажам, панорамы 360°, интерактивная 3D-модель и фотореалистичные виды комнат.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23121110'/><path d='M7 16l9-7 9 7v9h-6v-6h-6v6H7z' fill='%23c9a96e'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/scrollcraft.css">
 <style>
-/* Тёмная витрина: картинки главные, интерфейс тихий; акцент — латунь из интерьера дома */
-:root {
-  --bg: #f4f2ee; --panel: #ffffff; --ink: #1c1a17; --muted: #6e675d; --line: #dcd6cb; --accent: #8a6a2f; --accent-ink: #ffffff;
-  --f-ui: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #131211; --panel: #1b1917; --ink: #f1ebe2; --muted: #a79d8e; --line: #2d2a26; --accent: #c9a96e; --accent-ink: #1c1812; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --bg: #131211; --panel: #1b1917; --ink: #f1ebe2; --muted: #a79d8e; --line: #2d2a26; --accent: #c9a96e; --accent-ink: #1c1812; color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--f-ui); }
-main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 56px; display: grid; gap: 40px; }
-h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
-h2 { margin: 0 0 14px; font-size: 1.2rem; font-weight: 800; }
-p { margin: 0; color: var(--muted); max-width: 62ch; }
-header { display: grid; gap: 14px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.card { display: grid; gap: 10px; align-content: start; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; }
-.card strong { font-size: 1.15rem; }
-.card span { color: var(--muted); font-size: .95rem; }
-.card em { font-style: normal; font-weight: 700; color: var(--accent); }
-.card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
-.gallery a { display: block; position: relative; border-radius: 10px; overflow: hidden; background: var(--panel); }
-.gallery img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 8px; font-size: .85rem; color: #f5efe6; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
-.gallery figure { margin: 0; }
-footer { color: var(--muted); font-size: .85rem; }
+  :root {
+    --sc-canvas:       #0e0d0c;
+    --sc-surface:      #171513;
+    --sc-ink:          #f2ece3;
+    --sc-ink-soft:     #b2a797;
+    --sc-accent:       #c9a96e;
+    --sc-accent-ink:   #171410;
+    --sc-font-display: "Cormorant Garamond", Georgia, serif;
+    --sc-font-text:    "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+
+  /* Верхняя навигация */
+  .site-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) clamp(16px, 4vw, 40px) 14px;
+    background: linear-gradient(rgba(14,13,12,.82), rgba(14,13,12,0));
+    pointer-events: none;
+  }
+  .site-bar > * { pointer-events: auto; }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--sc-ink);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: .95rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .brand__dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--sc-accent);
+    box-shadow: 0 0 14px rgba(201,169,110,.65);
+  }
+  .bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font: 600 .88rem/1 var(--sc-font-text);
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid rgba(242,236,227,.18);
+    background: rgba(23,21,19,.72);
+    color: var(--sc-ink);
+    backdrop-filter: blur(10px);
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+  }
+  .btn:hover, .btn:focus-visible {
+    border-color: var(--sc-accent);
+    outline: none;
+  }
+  .btn--primary {
+    background: var(--sc-accent);
+    color: var(--sc-accent-ink);
+    border-color: var(--sc-accent);
+    font-weight: 700;
+  }
+  .btn--primary:hover, .btn--primary:focus-visible {
+    background: #d8ba82;
+    border-color: #d8ba82;
+  }
+  .btn--lg {
+    padding: 15px 28px;
+    font-size: .98rem;
+  }
+
+  /* Кино-заголовок в первом акте */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--sc-accent);
+    text-shadow: 0 2px 14px rgba(0,0,0,.7);
+    margin: 0 0 14px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--sc-accent);
+  }
+  .hero-lead {
+    max-width: 44ch;
+    margin-top: 14px;
+    color: rgba(242,236,227,.9);
+    text-shadow: 0 2px 14px rgba(0,0,0,.65);
+  }
+  .scroll-cue {
+    position: absolute;
+    left: clamp(20px, 5vw, 56px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sc-ink-soft);
+    pointer-events: none;
+  }
+  .scroll-cue__line {
+    width: 34px; height: 1px;
+    background: linear-gradient(90deg, var(--sc-accent), transparent);
+  }
+
+  /* Акт 2: пин-аргумент */
+  .argument {
+    display: grid;
+    place-items: center;
+    padding: clamp(24px, 6vw, 72px);
+    text-align: center;
+  }
+  .argument__line {
+    position: absolute;
+    max-width: 22ch;
+    margin: 0;
+    padding: 0 16px;
+    font-family: var(--sc-font-display);
+    font-size: clamp(2rem, 5.2vw, 4.4rem);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--sc-ink);
+  }
+  .argument__line em {
+    font-style: italic;
+    color: var(--sc-accent);
+  }
+
+  /* Акт 3: планировка двух этажей и режимы прогулки */
+  .floors-section {
+    padding: clamp(64px, 10vh, 128px) clamp(18px, 5vw, 56px);
+  }
+  .floors-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+  .mode-cards {
+    display: grid;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .mode-card {
+    display: grid;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(242,236,227,.12);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .22s ease, background .22s ease, transform .22s ease;
+  }
+  .mode-card:hover, .mode-card:focus-visible {
+    border-color: var(--sc-accent);
+    background: rgba(201,169,110,.08);
+    transform: translateY(-2px);
+    outline: none;
+  }
+  .mode-card strong { font-size: 1.08rem; color: var(--sc-ink); }
+  .mode-card span { font-size: .9rem; color: var(--sc-ink-soft); line-height: 1.5; }
+  .mode-card em { font-style: normal; font-size: .88rem; font-weight: 700; color: var(--sc-accent); margin-top: 2px; }
+
+  .plan-box {
+    display: grid;
+    gap: 14px;
+  }
+  .plan-tabs {
+    display: inline-flex;
+    gap: 8px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(242,236,227,.12);
+    width: fit-content;
+  }
+  .plan-tabs button {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 18px;
+    background: transparent;
+    color: var(--sc-ink-soft);
+    font: 600 .86rem/1 var(--sc-font-text);
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .plan-tabs button[aria-pressed="true"] {
+    background: var(--sc-accent);
+    color: var(--sc-accent-ink);
+  }
+  .plan-frame {
+    position: relative;
+    margin: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #121110;
+    border: 1px solid rgba(242,236,227,.12);
+    box-shadow: 0 24px 64px rgba(0,0,0,.45);
+  }
+  .plan-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2480 / 2000;
+    object-fit: cover;
+  }
+  .plan-caption {
+    font-size: .88rem;
+    color: var(--sc-ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Акт 4: горизонтальная кинолента комнат */
+  .rail {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 2.5vw, 32px);
+    padding: 0 clamp(24px, 6vw, 80px);
+    height: 100%;
+    width: max-content;
+  }
+  .rail__lead {
+    width: min(360px, 80vw);
+    flex: 0 0 auto;
+    padding-right: 16px;
+  }
+  .room-card {
+    flex: 0 0 auto;
+    width: clamp(290px, 34vw, 460px);
+    display: grid;
+    gap: 12px;
+  }
+  .room-card__media {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(242,236,227,.14);
+    background: #151412;
+    cursor: zoom-in;
+    box-shadow: 0 18px 48px rgba(0,0,0,.42);
+  }
+  .room-card__media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform .45s cubic-bezier(.22,1,.36,1);
+  }
+  .room-card__media:hover img { transform: scale(1.04); }
+  .room-card__num {
+    position: absolute;
+    top: 12px; left: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(14,13,12,.72);
+    border: 1px solid rgba(242,236,227,.16);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--sc-accent);
+    backdrop-filter: blur(8px);
+  }
+  .room-card h3 {
+    margin: 0;
+    font-family: var(--sc-font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--sc-ink);
+  }
+  .room-card p {
+    margin: 0;
+    font-size: .88rem;
+    color: var(--sc-ink-soft);
+    line-height: 1.45;
+  }
+
+  /* Акт 5: финал с подсветкой и футером внутри сцены */
+  .close {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    padding: clamp(24px, 5vw, 56px);
+    text-align: center;
+  }
+  .close__inner {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .close__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(242,236,227,.12);
+    font-size: .82rem;
+    color: var(--sc-ink-soft);
+    text-align: left;
+  }
+
+  /* Полноэкранный просмотр рендера */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(10,9,8,.92);
+    backdrop-filter: blur(12px);
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox__figure {
+    margin: 0;
+    max-width: min(1280px, 94vw);
+    max-height: 90vh;
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+  }
+  .lightbox__figure img {
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 14px;
+    border: 1px solid rgba(242,236,227,.16);
+    box-shadow: 0 24px 72px rgba(0,0,0,.6);
+  }
+  .lightbox__cap {
+    color: var(--sc-ink);
+    font-size: .95rem;
+  }
+  .lightbox__close {
+    position: fixed;
+    top: 18px; right: 20px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(242,236,227,.24);
+    background: rgba(23,21,19,.85);
+    color: var(--sc-ink);
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .floors-grid { grid-template-columns: 1fr; }
+    .bar-actions .btn--ghost-hide { display: none; }
+    .foot { justify-content: center; text-align: center; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Дом в 3D</h1>
-    <p>Двухэтажный дом с гаражом, баней и участком: можно пройтись по комнатам, посмотреть панорамы 360° и фотореалистичные виды.</p>
-  </header>
 
-  <section class="cards" aria-label="Разделы">
-    <a class="card" href="model/">
-      <strong>3D-модель</strong>
-      <span>Весь дом и участок. Режим «Прогулка внутри»: ходите по комнатам, двери открываются сами. Переключайте отделку пола, стен и потолка.</span>
-      <em>Открыть модель →</em>
-    </a>
-    <a class="card" href="tour/">
-      <strong>Прогулка 360°</strong>
-      <span>Восемь панорам: прихожая, холл с лестницей, кухня, гостиная, ванная, кабинет, лестница на втором этаже и большая спальня.</span>
-      <em>Начать прогулку →</em>
-    </a>
-  </section>
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
 
-  <section aria-labelledby="g">
-    <h2 id="g">Виды комнат</h2>
-    <div class="gallery">
-      <a href="renders/01.jpg"><figure><img src="renders/01.jpg" alt="Ванная комната, угловая ванна" loading="lazy"><figcaption>Ванная</figcaption></figure></a>
-      <a href="renders/02.jpg"><figure><img src="renders/02.jpg" alt="Ванная: подвесной унитаз за деревянной панелью" loading="lazy"><figcaption>Ванная, санузел</figcaption></figure></a>
-      <a href="renders/03.jpg"><figure><img src="renders/03.jpg" alt="Холл и лестница на первом этаже" loading="lazy"><figcaption>Холл и лестница</figcaption></figure></a>
-      <a href="renders/04.jpg"><figure><img src="renders/04.jpg" alt="Лестничный пролёт второго этажа с люстрой" loading="lazy"><figcaption>Лестница, второй этаж</figcaption></figure></a>
-      <a href="renders/05.jpg"><figure><img src="renders/05.jpg" alt="Кабинет: стол с двумя мониторами" loading="lazy"><figcaption>Кабинет</figcaption></figure></a>
-      <a href="renders/06.jpg"><figure><img src="renders/06.jpg" alt="Кабинет: диван и книжный стеллаж" loading="lazy"><figcaption>Кабинет, диван и стеллаж</figcaption></figure></a>
-      <a href="renders/07.jpg"><figure><img src="renders/07.jpg" alt="Кухня" loading="lazy"><figcaption>Кухня</figcaption></figure></a>
-      <a href="renders/08.jpg"><figure><img src="renders/08.jpg" alt="Зона телевизора в гостиной" loading="lazy"><figcaption>ТВ-зона</figcaption></figure></a>
-      <a href="renders/09.jpg"><figure><img src="renders/09.jpg" alt="Угловой диван у окна" loading="lazy"><figcaption>Диван у окна</figcaption></figure></a>
-      <a href="renders/10.jpg"><figure><img src="renders/10.jpg" alt="Гостиная" loading="lazy"><figcaption>Гостиная</figcaption></figure></a>
-      <a href="renders/11.jpg"><figure><img src="renders/11.jpg" alt="Большая спальня с аркой и подсветкой" loading="lazy"><figcaption>Большая спальня</figcaption></figure></a>
+<header class="site-bar">
+  <a class="brand" href="#top"><span class="brand__dot" aria-hidden="true"></span>Дом в 3D</a>
+  <nav class="bar-actions" aria-label="Быстрые переходы">
+    <a class="btn btn--ghost-hide" href="tour/">Тур дома 360°</a>
+    <a class="btn btn--ghost-hide" href="apartment/">Квартира 360°</a>
+    <a class="btn btn--primary" href="model/">3D-модель</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- АКТ 1 · ПОГРУЖЕНИЕ: прокрутка ведёт камеру по первому этажу -->
+  <section data-sc-act="scrub" data-sc-span="2.8" data-sc-dwell="0.36" data-sc-drift="#0e0d0c">
+    <div data-sc-stage>
+      <img class="sc-stage__poster" src="assets/walk-poster.jpg" alt="Интерьер первого этажа двухэтажного дома">
+      <video data-sc-scrub data-sc-src="assets/walk.mp4" data-sc-src-mobile="assets/walk-m.mp4" muted playsinline></video>
+      <div class="sc-scrim sc-scrim--lead" aria-hidden="true"></div>
+      <div class="sc-copy sc-copy--lead" data-sc-cue="0 0.76 0">
+        <p class="eyebrow">Двухэтажный дом · 3D и 360°</p>
+        <h1 class="sc-display sc-display--xl" data-sc-kinetic="lines">Пройдитесь по дому до начала ремонта.</h1>
+        <p class="sc-body hero-lead">Крутите колёсико мыши — камера пройдёт по первому этажу. Ниже: планы обоих этажей, 3D-модель и прогулка 360°.</p>
+      </div>
+      <div class="scroll-cue" data-sc-cue="0 0.22 0"><span class="scroll-cue__line"></span>Листайте вниз</div>
     </div>
   </section>
 
-  <footer>Картинки посчитаны в Blender (Cycles) на видеокарте RTX 4090. Модель и панорамы работают в браузере, вход не нужен.</footer>
+  <!-- АКТ 2 · ИДЕЯ: фиксированная сцена со сменой тезисов -->
+  <section data-sc-act="pin" data-sc-span="2.8" data-sc-drift="#151311">
+    <div data-sc-stage class="argument">
+      <p class="argument__line" data-sc-cue="0 0.36 0">Чертежи показывают стены. Но не передают <em>свет и масштаб</em>.</p>
+      <p class="argument__line" data-sc-cue="0.28 0.68">Здесь весь дом собран в реальных размерах — <em>оба этажа, участок и отделка</em>.</p>
+      <p class="argument__line" data-sc-cue="0.60">Можно менять материалы, открывать двери и <em>осматривать каждую комнату</em>.</p>
+    </div>
+  </section>
+
+  <!-- АКТ 3 · ДВА ЭТАЖА: свободный поток + интерактивный переключатель 3D-планов -->
+  <section class="floors-section" data-sc-act="flow" data-sc-drift="#100f0e">
+    <div class="floors-grid">
+      <div class="sc-stack" data-sc-in data-sc-stagger="70">
+        <p class="eyebrow">Планировка и режимы</p>
+        <h2 class="sc-display sc-display--lg">Два этажа как на ладони.</h2>
+        <p class="sc-body">Выберите удобный формат: зайдите внутрь интерактивной 3D-модели с переключением отделки или откройте фотореалистичные панорамы 360° в один клик.</p>
+
+        <div class="mode-cards">
+          <a class="mode-card" href="model/">
+            <strong>Интерактивная 3D-модель</strong>
+            <span>Весь дом и участок. Режим «Прогулка внутри»: ходите по комнатам, двери открываются сами, переключается отделка пола, стен и потолка.</span>
+            <em>Открыть 3D-модель →</em>
+          </a>
+          <a class="mode-card" href="tour/">
+            <strong>Прогулка 360° по дому</strong>
+            <span>Восемь обновлённых панорам: прихожая, холл с лестницей, кухня, гостиная, ванная, кабинет, лестница второго этажа и большая спальня.</span>
+            <em>Начать тур дома 360° →</em>
+          </a>
+          <a class="mode-card" href="apartment/">
+            <strong>Тур 360° по квартире</strong>
+            <span>Отдельный проект квартиры в 360° с детализированной отделкой и панорамами всех комнат.</span>
+            <em>Открыть тур квартиры →</em>
+          </a>
+        </div>
+      </div>
+
+      <div class="plan-box" data-sc-reveal="left" data-sc-reveal-at="0.12 0.55">
+        <div class="plan-tabs" role="group" aria-label="Выбор этажа">
+          <button type="button" id="tab-f1" aria-pressed="true">1 этаж</button>
+          <button type="button" id="tab-f2" aria-pressed="false">2 этаж</button>
+        </div>
+        <figure class="plan-frame">
+          <img id="plan-img" src="assets/plan-1.jpg" width="2480" height="2000" alt="3D-план первого этажа сверху: прихожая, холл с лестницей, кухня-гостиная, ванная и кабинет">
+        </figure>
+        <p class="plan-caption" id="plan-cap">1 этаж: прихожая, холл с П-образной лестницей, кухня-гостиная с угловым диваном, ванная и кабинет.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- АКТ 4 · ГАЛЕРЕЯ КОМНАТ: горизонтальный пролёт от прокрутки -->
+  <section data-sc-act="pan" data-sc-span="4.4" data-sc-drift="#0d0c0b">
+    <div data-sc-stage>
+      <div class="rail" data-sc-pan="0.06">
+        <div class="rail__lead sc-stack">
+          <p class="eyebrow">Виды комнат</p>
+          <h2 class="sc-display sc-display--md">Свет, фактуры и детали.</h2>
+          <p class="sc-body">Кадры посчитаны в Blender (Cycles) на RTX 4090. Нажмите на любой интерьер, чтобы рассмотреть его во весь экран.</p>
+        </div>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/07.jpg" data-title="Кухня">
+            <span class="room-card__num">01</span>
+            <img src="renders/07.jpg" alt="Кухня со встроенной техникой и обеденным столом" loading="lazy">
+          </div>
+          <h3>Кухня</h3>
+          <p>Графитовые фасады, тёплый обеденный стол и мягкий дневной свет у окна.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/10.jpg" data-title="Гостиная">
+            <span class="room-card__num">02</span>
+            <img src="renders/10.jpg" alt="Гостиная с угловым диваном и торшером" loading="lazy">
+          </div>
+          <h3>Гостиная</h3>
+          <p>Угловой диван, тёплая штукатурка стен и многоуровневая подсветка потолка.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/08.jpg" data-title="ТВ-зона">
+            <span class="room-card__num">03</span>
+            <img src="renders/08.jpg" alt="Зона телевизора в гостиной" loading="lazy">
+          </div>
+          <h3>ТВ-зона</h3>
+          <p>Спокойная симметрия, дерево и чистые линии без визуального шума.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/03.jpg" data-title="Холл и лестница">
+            <span class="room-card__num">04</span>
+            <img src="renders/03.jpg" alt="Холл и лестница на первом этаже" loading="lazy">
+          </div>
+          <h3>Холл и лестница</h3>
+          <p>Центральная ось первого этажа, ведущая во все жилые зоны.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/04.jpg" data-title="Лестница, второй этаж">
+            <span class="room-card__num">05</span>
+            <img src="renders/04.jpg" alt="Лестничный пролёт второго этажа с люстрой" loading="lazy">
+          </div>
+          <h3>Лестничный пролёт</h3>
+          <p>Второй свет, латунные акценты и переход в спальни второго этажа.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/11.jpg" data-title="Большая спальня">
+            <span class="room-card__num">06</span>
+            <img src="renders/11.jpg" alt="Большая спальня с аркой и подсветкой" loading="lazy">
+          </div>
+          <h3>Большая спальня</h3>
+          <p>Светящаяся арка за изголовьем, латунные подвесы и тёплая палитра.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/05.jpg" data-title="Кабинет">
+            <span class="room-card__num">07</span>
+            <img src="renders/05.jpg" alt="Кабинет: стол с двумя мониторами" loading="lazy">
+          </div>
+          <h3>Кабинет</h3>
+          <p>Рабочее место с двумя мониторами, паркет «ёлочка» и отдельная зона отдыха.</p>
+        </article>
+
+        <article class="room-card">
+          <div class="room-card__media" data-sc-tilt="5" data-full="renders/01.jpg" data-title="Ванная комната">
+            <span class="room-card__num">08</span>
+            <img src="renders/01.jpg" alt="Ванная комната, угловая ванна" loading="lazy">
+          </div>
+          <h3>Ванная</h3>
+          <p>Тёплый керамогранит, угловая ванна и скрытая инсталляция за деревом.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- АКТ 5 · ФИНАЛ: призыв к действию с прожектором и футером внутри сцены -->
+  <section id="explore" data-sc-act="pin" data-sc-span="1.25" data-sc-drift="#0b0a09">
+    <div data-sc-stage class="close" data-sc-spotlight>
+      <div class="close__inner">
+        <p class="eyebrow" data-sc-cue="0.04">Готово к просмотру в браузере</p>
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0.06" data-sc-kinetic="lines">Зайдите внутрь и проверьте каждую деталь.</h2>
+        <p class="sc-body" data-sc-cue="0.10">Работает на компьютере и телефоне, без установки программ и регистрации.</p>
+        <div class="close__actions" data-sc-cue="0.08" data-sc-rise="0">
+          <a class="btn btn--primary btn--lg" href="model/" data-sc-magnet="0.22">Открыть 3D-модель</a>
+          <a class="btn btn--lg" href="tour/">Тур дома 360°</a>
+          <a class="btn btn--lg" href="apartment/">Квартира 360°</a>
+        </div>
+      </div>
+      <footer class="foot">
+        <span>Дом в 3D · Двухэтажный дом с гаражом и участком</span>
+        <span>Рендеры: Blender (Cycles), RTX 4090 · Движок ScrollCraft (<a href="assets/LICENSE-SCROLLCRAFT.txt" style="color:var(--sc-accent);text-decoration:none">MIT License</a>)</span>
+      </footer>
+    </div>
+  </section>
+
 </main>
+
+<!-- Полноэкранный просмотр рендера -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр интерьера">
+  <button class="lightbox__close" id="lb-close" type="button" aria-label="Закрыть">&times;</button>
+  <figure class="lightbox__figure">
+    <img id="lb-img" src="" alt="">
+    <figcaption class="lightbox__cap" id="lb-cap"></figcaption>
+  </figure>
+</div>
+
+<script src="assets/scrollcraft.js"></script>
+<script>
+  ScrollCraft.mount(document.body);
+
+  // Переключатель 3D-планов 1 и 2 этажа
+  (function () {
+    var f1 = document.getElementById('tab-f1');
+    var f2 = document.getElementById('tab-f2');
+    var img = document.getElementById('plan-img');
+    var cap = document.getElementById('plan-cap');
+    var floors = {
+      1: {
+        src: 'assets/plan-1.jpg',
+        alt: '3D-план первого этажа сверху: прихожая, холл с лестницей, кухня-гостиная, ванная и кабинет',
+        cap: '1 этаж: прихожая, холл с П-образной лестницей, кухня-гостиная с угловым диваном, ванная и кабинет.'
+      },
+      2: {
+        src: 'assets/plan-2.jpg',
+        alt: '3D-план второго этажа сверху: большая спальня, детская, средняя спальня, гардеробная и санузел',
+        cap: '2 этаж: большая спальня, детская, средняя спальня, гардеробная, санузел и лестничный холл.'
+      }
+    };
+    function show(n) {
+      f1.setAttribute('aria-pressed', String(n === 1));
+      f2.setAttribute('aria-pressed', String(n === 2));
+      img.src = floors[n].src;
+      img.alt = floors[n].alt;
+      cap.textContent = floors[n].cap;
+    }
+    f1.addEventListener('click', function () { show(1); });
+    f2.addEventListener('click', function () { show(2); });
+  })();
+
+  // Полноэкранный просмотр карточек комнат
+  (function () {
+    var lb = document.getElementById('lightbox');
+    var lbImg = document.getElementById('lb-img');
+    var lbCap = document.getElementById('lb-cap');
+    var lbClose = document.getElementById('lb-close');
+    function close() { lb.hidden = true; lbImg.src = ''; }
+    document.querySelectorAll('.room-card__media').forEach(function (card) {
+      card.addEventListener('click', function () {
+        lbImg.src = card.dataset.full;
+        lbImg.alt = card.dataset.title || '';
+        lbCap.textContent = card.dataset.title || '';
+        lb.hidden = false;
+      });
+    });
+    lbClose.addEventListener('click', close);
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+  })();
+</script>
 </body>
 </html>
