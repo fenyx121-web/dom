@@ -394,8 +394,226 @@
 
   @media (max-width: 860px) {
     .floors-grid { grid-template-columns: 1fr; }
+    .cinema-grid { grid-template-columns: 1fr; }
+    .cinema-stage { max-width: 360px; width: 100%; margin: 0 auto; }
+    .chapter-btn { padding: 12px 14px; min-height: 52px; }
     .bar-actions .btn--ghost-hide { display: none; }
     .foot { justify-content: center; text-align: center; }
+  }
+
+  /* Акт 2.5 · Кинозал ремонта (9:16 + главы) */
+  .cinema-section {
+    padding: clamp(64px, 10vh, 128px) clamp(18px, 5vw, 56px);
+  }
+  .cinema-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+  }
+  .cinema-chapters {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .chapter-btn {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(242,236,227,.12);
+    background: rgba(255,255,255,.03);
+    color: var(--sc-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .22s ease, background .22s ease, transform .22s ease;
+  }
+  .chapter-btn:hover, .chapter-btn:focus-visible {
+    border-color: rgba(201,169,110,.6);
+    background: rgba(201,169,110,.06);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  .chapter-btn.is-active {
+    border-color: var(--sc-accent);
+    background: rgba(201,169,110,.11);
+  }
+  .chapter-btn__num {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--sc-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .chapter-btn__body {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .chapter-btn__body strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sc-ink);
+  }
+  .chapter-btn__body span {
+    font-size: .85rem;
+    color: var(--sc-ink-soft);
+    line-height: 1.4;
+  }
+  .chapter-btn__time {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--sc-ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .chapter-btn.is-active .chapter-btn__time {
+    color: var(--sc-accent);
+  }
+  .cinema-note {
+    margin: 16px 0 0;
+    font-size: .84rem;
+    color: var(--sc-ink-soft);
+    line-height: 1.5;
+  }
+  .cinema-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .cinema-stage::before {
+    content: "";
+    position: absolute;
+    width: min(440px, 92%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,.18), rgba(201,169,110,0) 68%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cinema-frame {
+    position: relative;
+    z-index: 1;
+    width: min(390px, 100%);
+    aspect-ratio: 9 / 16;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid rgba(201,169,110,.28);
+    background: #0c0b0a;
+    box-shadow: 0 32px 84px rgba(0,0,0,.62), 0 0 80px rgba(201,169,110,.09);
+  }
+  .cinema-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+  }
+  .cinema-frame:fullscreen {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+    background: #000;
+  }
+  .cinema-frame:fullscreen video {
+    object-fit: contain;
+  }
+  .cinema-badge {
+    position: absolute;
+    top: 14px; left: 14px; right: 14px;
+    width: fit-content;
+    max-width: calc(100% - 28px);
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(14,13,12,.72);
+    border: 1px solid rgba(242,236,227,.16);
+    backdrop-filter: blur(10px);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--sc-accent);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cinema-scrim {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 150px;
+    background: linear-gradient(transparent, rgba(10,9,8,.9));
+    pointer-events: none;
+  }
+  .cinema-controls {
+    position: absolute;
+    left: 12px; right: 12px; bottom: 12px;
+    display: grid;
+    gap: 10px;
+    z-index: 2;
+  }
+  .cinema-bar {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(242,236,227,.22);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .cinema-bar__fill {
+    width: 0%;
+    height: 100%;
+    background: var(--sc-accent);
+    border-radius: inherit;
+    transition: width .08s linear;
+  }
+  .cinema-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cinema-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cinema-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(242,236,227,.2);
+    background: rgba(14,13,12,.76);
+    color: var(--sc-ink);
+    font: 600 .76rem/1 var(--sc-font-text);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease, color .2s ease;
+  }
+  .cinema-ctrl:hover, .cinema-ctrl:focus-visible {
+    border-color: var(--sc-accent);
+    outline: none;
+  }
+  .cinema-ctrl.is-on {
+    background: var(--sc-accent);
+    border-color: var(--sc-accent);
+    color: var(--sc-accent-ink);
+  }
+  .cinema-time {
+    font-size: .76rem;
+    font-weight: 600;
+    color: rgba(242,236,227,.86);
+    font-variant-numeric: tabular-nums;
   }
 </style>
 </head>
@@ -407,6 +625,7 @@
 <header class="site-bar">
   <a class="brand" href="#top"><span class="brand__dot" aria-hidden="true"></span>Дом в 3D</a>
   <nav class="bar-actions" aria-label="Быстрые переходы">
+    <a class="btn btn--ghost-hide" href="#renovation">Видео ремонта</a>
     <a class="btn btn--ghost-hide" href="tour/">Тур дома 360°</a>
     <a class="btn btn--ghost-hide" href="apartment/">Квартира 360°</a>
     <a class="btn btn--primary" href="model/">3D-модель</a>
@@ -436,6 +655,83 @@
       <p class="argument__line" data-sc-cue="0 0.36 0">Чертежи показывают стены. Но не передают <em>свет и масштаб</em>.</p>
       <p class="argument__line" data-sc-cue="0.28 0.68">Здесь весь дом собран в реальных размерах — <em>оба этажа, участок и отделка</em>.</p>
       <p class="argument__line" data-sc-cue="0.60">Можно менять материалы, открывать двери и <em>осматривать каждую комнату</em>.</p>
+    </div>
+  </section>
+
+  <!-- АКТ 2.5 · КИНОЗАЛ РЕМОНТА: вертикальный ролик 9:16 и оглавление по комнатам -->
+  <section id="renovation" class="cinema-section" data-sc-act="flow" data-sc-drift="#11100e">
+    <div class="cinema-grid">
+      <div class="sc-stack cinema-copy" data-sc-in data-sc-stagger="70">
+        <p class="eyebrow">Ремонт в реальном времени</p>
+        <h2 class="sc-display sc-display--lg">От черновых стен до готового интерьера.</h2>
+        <p class="sc-body">Пять ключевых зон дома собраны в одном непрерывном пролёте. Нажмите на любую главу, чтобы сразу перейти к нужному этапу.</p>
+
+        <div class="cinema-chapters" role="group" aria-label="Главы видео ремонта">
+          <button type="button" class="chapter-btn is-active" aria-current="true" data-index="01" data-title="Прихожая" data-time="0">
+            <span class="chapter-btn__num">01</span>
+            <span class="chapter-btn__body">
+              <strong>Прихожая</strong>
+              <span>Вход и сборка входной группы</span>
+            </span>
+            <span class="chapter-btn__time">0:00</span>
+          </button>
+          <button type="button" class="chapter-btn" data-index="02" data-title="Гостиная" data-time="9.64">
+            <span class="chapter-btn__num">02</span>
+            <span class="chapter-btn__body">
+              <strong>Гостиная</strong>
+              <span>Свет, мебель и отделка первого этажа</span>
+            </span>
+            <span class="chapter-btn__time">0:10</span>
+          </button>
+          <button type="button" class="chapter-btn" data-index="03" data-title="Кухня" data-time="16.78">
+            <span class="chapter-btn__num">03</span>
+            <span class="chapter-btn__body">
+              <strong>Кухня</strong>
+              <span>Графитовые фасады и обеденная зона</span>
+            </span>
+            <span class="chapter-btn__time">0:17</span>
+          </button>
+          <button type="button" class="chapter-btn" data-index="04" data-title="Лестница · 5 дверей" data-time="22.48">
+            <span class="chapter-btn__num">04</span>
+            <span class="chapter-btn__body">
+              <strong>Лестница · 5 дверей</strong>
+              <span>Подъём на второй этаж и монтаж проёмов</span>
+            </span>
+            <span class="chapter-btn__time">0:22</span>
+          </button>
+          <button type="button" class="chapter-btn" data-index="05" data-title="Большая спальня" data-time="31.28">
+            <span class="chapter-btn__num">05</span>
+            <span class="chapter-btn__body">
+              <strong>Большая спальня</strong>
+              <span>Арка с панно, кровать и мягкий свет</span>
+            </span>
+            <span class="chapter-btn__time">0:31</span>
+          </button>
+        </div>
+
+        <p class="cinema-note">Ролик запускается без звука — нажмите «Звук», чтобы услышать живые звуки ремонта.</p>
+      </div>
+
+      <div class="cinema-stage" data-sc-reveal="left" data-sc-reveal-at="0.12 0.55">
+        <div class="cinema-frame" id="reno-frame">
+          <video id="reno-video" poster="assets/renovation-poster.jpg" muted loop playsinline preload="metadata" aria-label="Таймлапс ремонта двухэтажного дома"></video>
+          <div class="cinema-badge" id="reno-badge">01 / 05 · Прихожая</div>
+          <div class="cinema-scrim" aria-hidden="true"></div>
+          <div class="cinema-controls">
+            <div class="cinema-bar" id="reno-bar" role="slider" tabindex="0" aria-label="Перемотка видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="cinema-bar__fill" id="reno-fill"></div>
+            </div>
+            <div class="cinema-bar-row">
+              <div class="cinema-btn-group">
+                <button type="button" class="cinema-ctrl" id="reno-play" aria-label="Пауза">Пауза</button>
+                <button type="button" class="cinema-ctrl" id="reno-mute" aria-pressed="false">Звук</button>
+              </div>
+              <span class="cinema-time" id="reno-time">0:00 / 0:40</span>
+              <button type="button" class="cinema-ctrl" id="reno-fs" aria-label="Во весь экран">Экран</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -573,6 +869,7 @@
         <p class="sc-body" data-sc-cue="0.10">Работает на компьютере и телефоне, без установки программ и регистрации.</p>
         <div class="close__actions" data-sc-cue="0.08" data-sc-rise="0">
           <a class="btn btn--primary btn--lg" href="model/" data-sc-magnet="0.22">Открыть 3D-модель</a>
+          <a class="btn btn--lg" href="#renovation">Видео ремонта</a>
           <a class="btn btn--lg" href="tour/">Тур дома 360°</a>
           <a class="btn btn--lg" href="apartment/">Квартира 360°</a>
         </div>
@@ -646,6 +943,179 @@
     lbClose.addEventListener('click', close);
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+  })();
+
+  // Кинозал ремонта: адаптивный источник, главы и плеер
+  (function () {
+    var section = document.getElementById('renovation');
+    var frame = document.getElementById('reno-frame');
+    var video = document.getElementById('reno-video');
+    var badge = document.getElementById('reno-badge');
+    var playBtn = document.getElementById('reno-play');
+    var muteBtn = document.getElementById('reno-mute');
+    var bar = document.getElementById('reno-bar');
+    var fill = document.getElementById('reno-fill');
+    var timeEl = document.getElementById('reno-time');
+    var fsBtn = document.getElementById('reno-fs');
+    var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter-btn'));
+    if (!video || !section) return;
+
+    var isMobile = window.matchMedia('(max-width: 760px)').matches;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var userPaused = false;
+    var pendingSeek = null;
+
+    video.src = isMobile ? 'assets/renovation-m.mp4' : 'assets/renovation.mp4';
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      var s = Math.floor(sec);
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    function syncChapters(cur) {
+      var active = chapters[0];
+      for (var i = 0; i < chapters.length; i++) {
+        var t = parseFloat(chapters[i].dataset.time || '0');
+        if (cur + 0.15 >= t) active = chapters[i];
+      }
+      chapters.forEach(function (btn) {
+        var on = btn === active;
+        btn.classList.toggle('is-active', on);
+        if (on) btn.setAttribute('aria-current', 'true');
+        else btn.removeAttribute('aria-current');
+      });
+      if (active && badge) {
+        badge.textContent = (active.dataset.index || '01') + ' / 05 · ' + (active.dataset.title || '');
+      }
+    }
+
+    function syncControls() {
+      var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 40;
+      var cur = Math.min(video.currentTime || 0, dur);
+      var pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      if (fill) fill.style.width = pct.toFixed(2) + '%';
+      if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (timeEl) timeEl.textContent = formatTime(cur) + ' / ' + formatTime(dur);
+      if (playBtn) {
+        playBtn.textContent = video.paused ? 'Смотреть' : 'Пауза';
+        playBtn.setAttribute('aria-label', video.paused ? 'Смотреть' : 'Пауза');
+      }
+      if (muteBtn) {
+        var unmuted = !video.muted;
+        muteBtn.textContent = unmuted ? 'Звук вкл' : 'Звук';
+        muteBtn.classList.toggle('is-on', unmuted);
+        muteBtn.setAttribute('aria-pressed', String(unmuted));
+      }
+      syncChapters(cur);
+    }
+
+    function seekTo(sec) {
+      if (video.readyState >= 1) {
+        var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 40;
+        video.currentTime = Math.max(0, Math.min(sec, dur - 0.05));
+        pendingSeek = null;
+      } else {
+        pendingSeek = sec;
+      }
+    }
+
+    video.addEventListener('loadedmetadata', function () {
+      if (pendingSeek !== null) {
+        seekTo(pendingSeek);
+      }
+      syncControls();
+    });
+    video.addEventListener('timeupdate', syncControls);
+    video.addEventListener('play', syncControls);
+    video.addEventListener('pause', syncControls);
+    video.addEventListener('volumechange', syncControls);
+
+    function togglePlay() {
+      if (video.paused) {
+        userPaused = false;
+        video.play().catch(function () {});
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+    }
+
+    video.addEventListener('click', togglePlay);
+    if (playBtn) playBtn.addEventListener('click', togglePlay);
+
+    if (muteBtn) {
+      muteBtn.addEventListener('click', function () {
+        video.muted = !video.muted;
+        if (!video.muted && video.paused) {
+          userPaused = false;
+          video.play().catch(function () {});
+        }
+        syncControls();
+      });
+    }
+
+    chapters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = parseFloat(btn.dataset.time || '0');
+        userPaused = false;
+        seekTo(t);
+        video.play().catch(function () {});
+        syncChapters(t);
+        syncControls();
+      });
+    });
+
+    if (bar) {
+      bar.addEventListener('click', function (e) {
+        var rect = bar.getBoundingClientRect();
+        if (!rect.width) return;
+        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 40;
+        seekTo(ratio * dur);
+        syncControls();
+      });
+      bar.addEventListener('keydown', function (e) {
+        var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 40;
+        if (e.key === 'ArrowRight') { e.preventDefault(); seekTo((video.currentTime || 0) + 3); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(Math.max(0, (video.currentTime || 0) - 3)); }
+        else if (e.key === 'Home') { e.preventDefault(); seekTo(0); }
+        else if (e.key === 'End') { e.preventDefault(); seekTo(dur - 0.1); }
+      });
+    }
+
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function () {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(function () {});
+        } else if (frame && frame.requestFullscreen) {
+          frame.requestFullscreen().catch(function () {});
+        } else if (video.requestFullscreen) {
+          video.requestFullscreen().catch(function () {});
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        }
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            if (!reducedMotion && !userPaused && video.paused) {
+              video.play().catch(function () {});
+            }
+          } else if (!video.paused) {
+            video.pause();
+          }
+        });
+      }, { threshold: 0.35 });
+      io.observe(section);
+    }
+
+    syncControls();
   })();
 </script>
 </body>
